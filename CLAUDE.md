@@ -35,18 +35,24 @@
 
 # Brand
 
-Logo kit: `public/brand/`. Navy #0F1B2D, Coral #E8604C (accent only, never body text), Paper #F6F5F1, Slate #5B6472, Mist #A9B4C4. Headings Space Grotesk, body Inter. Don't retype/recolor the logo.
+Lowercase "homaro" wordmark only (`public/brand/`), coral o's. Don't retype the logo. Tokens live in `src/app/globals.css`: navy #0E1A3A, coral #FF7A66, off-white #F4F6FB, muted #A9B4CF; status pass #5FD39A, fail #FF7A66, memory #F5C55B. Manrope for text, JetBrains Mono for terminal and data. Dark site with faint grid.
+
+# Positioning
+
+Helping robotics teams find why their robot failed, fix it, and not hit it twice. First users: robotics engineers who change robot policies and programs.
 
 # Site scope
 
-Two pages only: `/` (home) and `/how-it-works`. Contact = "Book a call" external link (`site.bookingUrl` in `src/content/site.ts`); no contact form or contact page.
+One page (`/`); `/how-it-works` redirects to it. Primary action is "Join waitlist" (email saved to a Google Sheet, see `docs/waitlist-sheet.md`); secondary is "Send us a failed run" (mailto). No booking link.
 Public copy must not include internal information: tech stack, customer profiles, pricing, partner plans, competitor notes.
 
-# Color usage (60-30-10)
+# Copy
 
-- Two colors that get along do 90% of the work; the odd one goes only on the button you want pressed.
-- Homaro mapping: Paper #F6F5F1 = 60% (backgrounds), Navy #0F1B2D = 30% (text, cards, dark sections), Coral #E8604C = 10%, primary CTA only (plus the logo's o's).
-- Slate/Mist are tints of the navy family for secondary text, not extra colors.
+Plain words, short sentences, no em dashes, no invented customers or results. Say "likely cause". Unbuilt features say "we're building". Don't mention live recovery, robot control or dead-end warnings.
+
+# Color usage
+
+Navy is the background, off-white the text. Coral is for the primary button, fail status and the logo's o's only.
 
 # References
 

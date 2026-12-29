@@ -1,12 +1,23 @@
 // Shared site constants. Page copy lives with each page.
 
+// Runs are often too big to attach, so the email asks for a link. Mail apps expect CRLF line breaks.
+const failedRunEmail = [
+  "Link to the run (Google Drive, Dropbox or similar, with access for anyone with the link):",
+  "",
+  "What the robot was meant to do:",
+  "",
+  "What went wrong:",
+  "",
+].join("\r\n");
+
 export const site = {
   name: "Homaro Robotics",
-  tagline: "Task Assurance for robots",
+  url: "https://homarorobotics.com",
+  tagline: "Find why your robot failed",
   description:
-    "Robots log SUCCESS. Homaro verifies the physical task was actually done correctly, within spec and without damage, and explains why when it wasn't.",
+    "Helping robotics teams find why their robot failed, fix it, and not hit it twice.",
   contactEmail: "prabhsingh@homarorobotics.com",
-  bookingUrl: "https://cal.com/prabh-singh-bnex7o/30min",
+  failedRunUrl: `mailto:prabhsingh@homarorobotics.com?subject=${encodeURIComponent("Failed run")}&body=${encodeURIComponent(failedRunEmail)}`,
 };
 
-export const nav = [{ href: "/how-it-works", label: "How it works" }];
+export const nav = [{ href: "/#how-it-works", label: "How it works" }];

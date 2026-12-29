@@ -1,6 +1,9 @@
+"use client";
+
 // Simulated connector insertion: video looks fine, force trace shows the latch never clicked.
 // x: 120..620 maps 0..5.0 s. Four tracks share one clock. Force: y 272 = 0 N, 1.92 px per N.
-import { Cross } from "@/components/icons";
+import { useEffect, useRef, useState } from "react";
+import { Cross, Pause, PlayIcon } from "@/components/icons";
 
 const X0 = 120;
 const X1 = 620;
@@ -37,19 +40,64 @@ function Frame({ t, seated }: { t: number; seated: boolean }) {
   );
 }
 
+const END = 5;
+
 export function SignalTimeline() {
+  // Starts complete, so the chart reads without JS or motion; rewound and played once when scrolled to.
+  const [t, setT] = useState(END);
+  const [playing, setPlaying] = useState(false);
+  const figure = useRef<HTMLElement>(null);
+  const plot = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = figure.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return setT(0);
+      setPlaying(true);
+      io.disconnect();
+    }, { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!playing) return;
+    let last = performance.now();
+    let raf = requestAnimationFrame(function tick(now) {
+      const dt = (now - last) / 1000;
+      last = now;
+      setT((s) => Math.min(END, s + dt));
+      raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [playing]);
+
+  const ended = t >= END;
+  if (ended && playing) setPlaying(false);
+
+  // On phones the plot is wider than the card: keep the playhead in view.
+  useEffect(() => {
+    const el = plot.current;
+    if (el) el.scrollLeft = (x(t) / 640) * el.scrollWidth - el.clientWidth * 0.7;
+  }, [t]);
+
+  function toggle() {
+    if (ended) setT(0);
+    setPlaying(!playing);
+  }
+
   return (
-    <figure className="rounded-[16px] bg-white p-6 shadow-[0_1px_2px_rgba(15,27,45,0.06)]">
+    <figure ref={figure} className="rounded-[16px] border border-muted/20 bg-raised p-4 short:p-3 sm:p-6">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
         <span>
-          <span className="font-mono text-slate">Task 2208</span> Insert harness connector J4
+          <span className="mr-2 font-mono text-muted">Task 2208</span>Insert harness connector J4
         </span>
-        <span className="shrink-0 text-slate">Simulated example</span>
+        <span className="shrink-0 text-muted">Example</span>
       </figcaption>
 
-      <p className="mt-3 text-sm text-slate sm:hidden">Swipe to see the full 5 s.</p>
-      <div className="mt-4 overflow-x-auto">
-        <svg viewBox="0 0 640 310" className="min-w-[560px] w-full text-navy" role="img" aria-label="Simulated connector insertion. Camera frames show the connector seated at 3.6 seconds, but the force trace peaks at 14 N instead of the expected 24 N or more, so latch engagement is not verified.">
+      <div ref={plot} className="mt-4 overflow-x-auto short:mt-2">
+        <svg viewBox="0 0 640 310" className="min-w-[560px] short:min-w-[480px] w-full sm:max-h-[calc(100svh-20rem)] text-paper" role="img" aria-label="Simulated connector insertion. Camera frames show the connector seated at 3.6 seconds, but the force trace peaks at 14 N instead of the expected 24 N or more, so the latch did not engage.">
           <defs>
             <pattern id="deficit" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1="0" y1="0" x2="0" y2="5" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
@@ -57,7 +105,7 @@ export function SignalTimeline() {
           </defs>
 
           {tracks.map((t) => (
-            <text key={t.label} x="0" y={t.y + 4} fontSize="13" fill="var(--slate)">{t.label}</text>
+            <text key={t.label} x="0" y={t.y + 4} fontSize="13" fill="var(--color-muted)">{t.label}</text>
           ))}
 
           {/* Camera: the seated frame looks identical to a good insertion */}
@@ -73,7 +121,7 @@ export function SignalTimeline() {
 
           {/* Force: expected threshold, missing peak (hatched), measured trace */}
           <line x1={x(2.6)} y1={f(24)} x2={x(5)} y2={f(24)} stroke="currentColor" strokeOpacity="0.4" strokeDasharray="4 3" />
-          <text x={x(2.6)} y={f(24) - 6} fontSize="12" fill="var(--slate)" className="tabular-nums">Expected ≥ 24 N</text>
+          <text x={x(2.6)} y={f(24) - 6} fontSize="12" fill="var(--color-muted)" className="tabular-nums">Expected ≥ 24 N</text>
           <path
             d={`M${x(3.2)} ${f(10)} C ${x(3.35)} ${f(16)}, ${x(3.45)} ${f(22)}, ${x(3.55)} ${f(26)} L ${x(3.65)} ${f(12)} L ${x(SEAT)} ${f(14)} Z`}
             fill="url(#deficit)"
@@ -85,19 +133,46 @@ export function SignalTimeline() {
 
           {/* Event marker: seat */}
           <line x1={x(SEAT)} y1="62" x2={x(SEAT)} y2="284" stroke="currentColor" strokeDasharray="2 3" />
-          <rect x={x(SEAT) - 52} y="70" width="104" height="20" rx="4" fill="var(--navy)" />
-          <text x={x(SEAT)} y="84" fontSize="12" fill="var(--paper)" textAnchor="middle" className="tabular-nums">Seated · 3.6 s</text>
+          <rect x={x(SEAT) - 52} y="70" width="104" height="20" rx="4" fill="var(--color-paper)" />
+          <text x={x(SEAT)} y="84" fontSize="12" fill="var(--color-navy)" textAnchor="middle" className="tabular-nums">Seated · 3.6 s</text>
+
+          {/* Hides what hasn't happened yet at time t */}
+          {!ended && (
+            <>
+              <rect x={x(t)} y="20" width={640 - x(t)} height="268" fill="var(--color-raised)" />
+              <line x1={x(t)} y1="20" x2={x(t)} y2="288" stroke="var(--color-coral)" strokeWidth="1.5" />
+            </>
+          )}
 
           {[0, 1, 2, 3, 4, 5].map((s) => (
-            <text key={s} x={x(s)} y="304" fontSize="12" fill="var(--slate)" textAnchor="middle" className="font-mono tabular-nums">{s}.0 s</text>
+            <text key={s} x={x(s)} y="304" fontSize="12" fill="var(--color-muted)" textAnchor="middle" className="font-mono tabular-nums">{s}.0 s</text>
           ))}
         </svg>
       </div>
 
-      <div className="mt-4 grid grid-cols-[16px_1fr] gap-x-3 rounded-[8px] bg-paper px-4 py-3">
+      <div className="mt-2 flex items-center gap-3">
+        <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-[8px] border border-muted/40 hover:bg-deep">
+          {playing ? <Pause /> : <PlayIcon />}
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={END}
+          step={0.05}
+          value={t}
+          onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }}
+          aria-label="Time in the run"
+          aria-valuetext={`${t.toFixed(1)} seconds`}
+          className="h-10 min-w-0 flex-1 cursor-pointer accent-paper"
+        />
+        <span className="font-mono text-sm text-muted tabular-nums">{t.toFixed(1)} / 5.0 s</span>
+      </div>
+
+      {/* The verdict lands once the force peak has been seen; its space is always kept */}
+      <div className={`transition-opacity duration-300 motion-reduce:transition-none ${t > SEAT + 0.4 ? "" : "opacity-0"} mt-2 grid grid-cols-[16px_1fr] gap-x-3 rounded-[8px] bg-deep px-4 py-3 short:px-3 short:py-2`}>
         <span className="pt-1"><Cross /></span>
-        <p className="font-medium">Latch engagement not verified.</p>
-        <p className="col-start-2 mt-1 text-sm text-slate">
+        <p className="font-medium">Fail: latch not engaged.</p>
+        <p className="col-start-2 mt-1 text-sm text-muted [@media(max-width:639px)_and_(max-height:600px)]:hidden">
           Video shows the connector seated. Force peaked at <span className="tabular-nums">14 N</span>; a latched
           insert shows <span className="tabular-nums">≥ 24 N</span>.
         </p>
