@@ -1,49 +1,89 @@
 @import "tailwindcss";
 
-/* Brand palette. Coral = accent only, never body text. */
-:root {
-  --navy: #0f1b2d;
-  --coral: #e8604c;
-  --paper: #f6f5f1;
-  --slate: #5b6472;
-  --mist: #a9b4c4;
-  --navy-raised: #182841; /* navy step for panels inside navy */
+/* Phones with little height: tighten so each section still fits one screen */
+@custom-variant short (@media (max-width: 639px) and (max-height: 760px));
 
-  --background: var(--paper);
-  --foreground: var(--navy);
-  --muted: var(--slate);
+/* Brand palette. Coral = primary button, fail status and the logo's o's. */
+@theme inline {
+  --color-navy: #0e1a3a;
+  --color-raised: #17254a; /* panels on navy */
+  --color-deep: #091229; /* terminal */
+  --color-coral: #ff7a66;
+  --color-paper: #f4f6fb;
+  --color-muted: #a9b4cf;
+  --color-pass: #5fd39a;
+  --color-memory: #f5c55b;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-navy: var(--navy);
-  --color-coral: var(--coral);
-  --color-paper: var(--paper);
-  --color-slate: var(--slate);
-  --color-mist: var(--mist);
-  --color-navy-raised: var(--navy-raised);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-space-grotesk);
-  --font-mono: var(--font-geist-mono);
+/* Short laptop windows */
+@custom-variant low (@media (min-width: 640px) and (max-height: 680px));
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Scale the whole layout up on big screens, so a section fills them too */
+  font-size: clamp(100%, min(1.11vw, 2vh), 160%);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background-color: var(--color-navy);
+  /* Faint grid, as on the social covers */
+  background-image:
+    linear-gradient(rgb(169 180 207 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(169 180 207 / 0.06) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  color: var(--color-paper);
+  font-family: var(--font-sans);
 }
 
 h1, h2, h3 {
-  font-family: var(--font-display), system-ui, sans-serif;
   text-wrap: balance;
 }
 
-@keyframes fade {
+:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 2px;
+}
+
+@keyframes appear {
   from { opacity: 0; }
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+@keyframes line-up {
+  from { transform: translateY(110%); }
+}
+
+/* Always rest on exactly one section. Off where a section can't fit, e.g. a phone on its side. */
+@media (min-height: 540px) {
+  html { scroll-snap-type: y mandatory; }
+}
+
+/* Upright tablets are tall: larger type instead of empty rows */
+@media (min-width: 640px) and (max-width: 1023px) and (min-height: 1100px) {
+  html { font-size: 118%; }
+}
+
+/* Played once by <Play>. --d is the delay. */
+[data-play="wait"] .play-in { opacity: 0; }
+[data-play="run"] .play-in { animation: appear 250ms ease-out var(--d, 0ms) both; }
+
+/* Line between two steps, drawn from the first to the second. --from is the squashed axis. */
+@keyframes draw {
+  from { scale: var(--from); }
+}
+[data-play="wait"] .play-draw { scale: var(--from); }
+[data-play="run"] .play-draw { animation: draw 140ms linear var(--d, 0ms) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .line-in, .line-up { animation: none !important; }
 }

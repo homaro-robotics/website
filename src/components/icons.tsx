@@ -25,9 +25,9 @@ export const Cross = (p: IconProps) => <Svg {...p}><path d="M4 4l8 8M12 4l-8 8" 
 export const Question = (p: IconProps) => (
   <Svg {...p}><path d="M6 6a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2V10" /><path d="M8 12.5v.01" /></Svg>
 );
-export const Pending = (p: IconProps) => <Svg {...p}><circle cx="8" cy="8" r="5" opacity="0.4" /></Svg>;
-export const ArrowUpRight = (p: IconProps) => <Svg {...p}><path d="M5 11l6-6M6 5h5v5" /></Svg>;
-export const ArrowRight = (p: IconProps) => <Svg {...p}><path d="M3 8h10M9 4l4 4-4 4" /></Svg>;
+
+export const PlayIcon = (p: IconProps) => <Svg {...p}><path d="M5 3.5v9l7-4.5z" /></Svg>;
+export const Pause = (p: IconProps) => <Svg {...p}><path d="M5.5 4v8M10.5 4v8" /></Svg>;
 
 export function Spinner({ className }: IconProps) {
   return (
